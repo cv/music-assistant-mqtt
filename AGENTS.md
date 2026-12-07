@@ -21,14 +21,14 @@ It never sends Music Assistant anything but its login, the player list and libra
 can't control a player (the core's ToMa action carries an `Api.Command`, and Api has only those
 three).
 
-Status (2026-11-05): running beside Music Assistant 2.10.9 (Sonos, Apple Music, Spotify) as a
-container (`deploy/`); 110 laws, all proven. About 1 MB of memory, 2 threads.
+Status (2026-12): v0.6.3 (Bend 2.0.40, Alpine 3.24) running beside Music Assistant 2.10.9 (Sonos,
+Apple Music, Spotify) as a container (`deploy/`); 110 laws, all proven. ~2 MB RSS, 2 threads.
 
 ## Working rules
 
 - New and changed Bend code follows `STYLE.md` (types over number codes, small records with
   accessors, helpers named for their decision, lines under 100 characters).
-- `bend PROOF.bend` must print ALL PROOFS CHECK before every commit. Commit in small steps.
+- `bend PROOF.bend` must print ALL PROOFS CHECK before every commit (while iterating, `../brilliant/tools/proofs.sh` caches unchanged defs). Commit in small steps.
 - Every rule worth keeping gets a law in its area's file under `laws/` (proof in the matching
   `proofs/` file); every wire format gets a law pinning bytes a real peer sent or accepted
   (Music Assistant's frames and JSON, captured; RFC 6455's examples).
@@ -167,8 +167,6 @@ plays_file <path>|off     # the JSON-lines history (/data/plays.jsonl)
   after a year: renew the bridge's (and Home Assistant's, for queue taps) by 2027-11.
 - Queue windows: a player's last plays are at most 5; a queue_updated at the place a queue already
   has asks nothing; the deck's requests never share an id with the core's.
-- Read-only (core): the core's only command action carries an `Api.Command` (login, player list,
-  lookup).
 - Order: until the session is live (the broker accepted, Music Assistant said hello and took the
   token), nothing is published but the offline status, whatever either side sends; events count
   only from the player list on.

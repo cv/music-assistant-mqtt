@@ -2,6 +2,17 @@
 
 Each release's section is its notes on GitHub (the release workflow takes it by version).
 
+## 0.6.3 (2026-12-06)
+
+- I/O & wire hardening: precompute `Api.wants()` once per WebSocket reader instead of per TCP read,
+  exit `mq_reader` immediately when the events channel closes, defer `over_cap` buffer scans in
+  `M.verdict` until `More{}`, check `fcntl(F_GETFL)` in `net_connect.c`, and warn if a config file
+  hits the 64 KiB cap.
+- Home Assistant cards (`ha/`): cancel in-flight scroll animations and debounce/blur timers on
+  disconnect, cap the lyrics cache at 200 tracks, and re-apply `setConfig` changes live.
+- Build & CI: align `tools/cross-build.sh` to Alpine 3.24, bump GitHub Actions, and gate releases on
+  `progs/sim_core.bend`.
+
 ## 0.6.2 (2026-11-10)
 
 - Faster JSON reading: matching a value's path against the wanted paths and looking up a kept value
