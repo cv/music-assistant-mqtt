@@ -92,12 +92,22 @@ def start(r: C.Read) -> IO(Unit):
         problems.print(ps)
         start.if_ok(C.fatal(ps), conf)
 
+def warn_if_big(big: Bool, +path: String) -> IO(Unit):
+  match big:
+    case True{}:
+      IO.print("config " ++ path ++ ": longer than " ++ U32.show(max_config())
+        ++ " bytes, the rest is ignored")
+    case False{}:
+      IO.pure(Unit, Unit{})
+
 def load.got(+path: String, p: File & Result<&1, &1, U32 & String, B.Bytes>) -> IO(Unit):
   (f, r) = p
   match r:
     case Done{+bs}:
+      +big = (U32.from_nat(List.length(&2, U32, bs)) >= max_config() : U32)
       do IO<Unit>:
         File.close(f)
+        warn_if_big(big, path)
         start(C.parse(bs))
     case Fail{_}:
       do IO<Unit>:

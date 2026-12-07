@@ -140,7 +140,7 @@ def opened.dup(p: Socket & Result<&1, &1, U32 & String, Socket>, mq: Socket, +ev
       +ma = C.conf.ma(Core.core.conf(Top.top.core(core)))
       do IO<Main>:
         IO.spawn(R.MaReader, Rn.Run.forever(~R.MaReader, ~R.ma_reader.live, ~R.ma_reader.step,
-          R.MaUp{reader, L.start(), events}))
+          R.MaUp{reader, L.start(), Api.wants(), events}))
         send.ma(Main{mq, MaOpen{s}, events, core, life, loop},
           W.upgrade(C.ma.host(ma), C.ma.port(ma), "/ws"))
     case Fail{_}:
@@ -426,7 +426,8 @@ def main.live.if_over(over: Bool, m: Main) -> Rn.Next<Main>:
 def main.live(m: Main) -> Rn.Next<Main>:
   match m:
     case Main{mq, ma, events, +core, life, loop}:
-      main.live.if_over(Core.is.over(Core.core.phase(Top.top.core(core))), Main{mq, ma, events, core, life, loop})
+      main.live.if_over(Core.is.over(Core.core.phase(Top.top.core(core))),
+        Main{mq, ma, events, core, life, loop})
 
 # The session
 # -----------
@@ -439,7 +440,8 @@ def finish(m: Main) -> IO(Ended):
         shut(mq)
         close.ma(ma)
         Chan.close(R.Ev, events)
-        return Ended{Core.core.up(Top.top.core(core)), life.last_end(life), Core.core.left(Top.top.core(core)),
+        return Ended{Core.core.up(Top.top.core(core)), life.last_end(life),
+          Core.core.left(Top.top.core(core)),
           Top.top.recent(core)}
 
 def session.begin(+t: Nat, +u: U32, mq: Socket, +events: Chan(R.Ev), +conf: C.Conf, life: Life,
@@ -481,7 +483,8 @@ def session.connected(r: Result<&1, &1, U32 & String, Socket>, +events: Chan(R.E
     case Fail{_}:
       do IO<Ended>:
         Chan.close(R.Ev, events)
-        return Ended{False{}, "can't connect the broker (unreachable, or its name unknown)", held, recent}
+        return Ended{False{}, "can't connect the broker (unreachable, or its name unknown)",
+          held, recent}
 
 # One session, from connecting the broker to the end: whether it went live, why it ended, the plays
 # it left waiting (held: those the last one left).

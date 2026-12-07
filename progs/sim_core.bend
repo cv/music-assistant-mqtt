@@ -463,7 +463,8 @@ def idle.run(n: Nat, +c: K.Core, +now: U32, acc: List<&2, K.Action>) -> Idle:
       Idle{c, now, acc}
     case 1n+p:
       +o = K.step(c, time.at((now + 1000 : U32)), K.Tick{})
-      idle.run(p, K.out.core(o), (now + 1000 : U32), List.append(&2, K.Action, acc, K.out.actions(o)))
+      idle.run(p, K.out.core(o), (now + 1000 : U32),
+        List.append(&2, K.Action, acc, K.out.actions(o)))
 
 def tick.if(due: Bool, +c: K.Core, +t: K.Time) -> K.Out:
   match due:
@@ -606,7 +607,8 @@ def sim.after.on(clock: Clock, +l1: Ledger, v1: Viol, +as: List<&2, K.Action>, +
         reset.if(Bool.and(live, Bool.not(was_live)), ledger.opens(l1), now))
       +quiet = Bool.and(Bool.and(alive, up), ((now - sent : U32) > 35000 : U32))
       +deaf = Bool.and(Bool.and(alive, up), ((now - heard : U32) > 95000 : U32))
-      +unasked = Bool.and(take, Bool.not(U32.is_eq(U32.from_nat(List.length(&2, U32, asked.of(as))), 1)))
+      +unasked = Bool.and(take,
+        Bool.not(U32.is_eq(U32.from_nat(List.length(&2, U32, asked.of(as))), 1)))
       Sim{c2, Clock{now, heard, sent, tick},
         ledger.next(final, after.ledger(as, take, live, ended, now, l1,
           Bool.and(live, Bool.not(was_live)))), r,

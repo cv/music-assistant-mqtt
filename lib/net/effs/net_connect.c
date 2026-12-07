@@ -62,9 +62,12 @@ Term net_connect_run(Env e, Term* f, IoWork* w) {
     }
   }
   int fd = socket(at->ai_family, at->ai_socktype, at->ai_protocol);
-  if (fd >= 0 && (fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK) < 0 || fcntl(fd, F_SETFD, FD_CLOEXEC) < 0)) {
-    close(fd);
-    fd = -1;
+  if (fd >= 0) {
+    int fl = fcntl(fd, F_GETFL);
+    if (fl < 0 || fcntl(fd, F_SETFL, fl | O_NONBLOCK) < 0 || fcntl(fd, F_SETFD, FD_CLOEXEC) < 0) {
+      close(fd);
+      fd = -1;
+    }
   }
   w->made = fd;
   io_sys_end(w, fd < 0 ? fd : connect(fd, at->ai_addr, at->ai_addrlen));

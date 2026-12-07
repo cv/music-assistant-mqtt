@@ -403,17 +403,20 @@ def cap() -> U32:
 def over_cap(+buf: B.Bytes) -> Bool:
   (U32.from_nat(List.length(&2, U32, buf)) > cap() : U32)
 
-def verdict.on_decoded(d: Decoded, over: Bool) -> Decoded:
+def verdict.if_over(over: Bool) -> Decoded:
+  match over:
+    case True{}:
+      Bad{}
+    case False{}:
+      More{}
+
+def verdict.on_decoded(d: Decoded, +buf: B.Bytes) -> Decoded:
   match d:
     case More{}:
-      match over:
-        case True{}:
-          Bad{}
-        case False{}:
-          More{}
+      verdict.if_over(over_cap(buf))
     case other:
       other
 
 # decode, refusing a buffer over cap() that still waits for more.
 def verdict(+buf: B.Bytes) -> Decoded:
-  verdict.on_decoded(decode(buf), over_cap(buf))
+  verdict.on_decoded(decode(buf), buf)

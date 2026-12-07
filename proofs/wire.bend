@@ -167,23 +167,30 @@ def not_more_got(+p: M.Packet, +r: B.Bytes, e: {M.Got{p, r} == M.More{} : M.Deco
 
 # Only More with the buffer not over the cap gives More; the other cases
 # contradict the hypothesis.
-def verdict_more(d: M.Decoded, over: Bool,
-  h: {M.verdict.on_decoded(d, over) == M.More{} : M.Decoded}) -> {over == False{} : Bool}:
+def if_over_more(
+    over: Bool, h: {M.verdict.if_over(over) == M.More{} : M.Decoded}
+  ) -> {over == False{} : Bool}:
+  match over:
+    case True{}:
+      Pc.ex_falso({True{} == False{} : Bool}, not_more_bad(h))
+    case False{}:
+      {==}
+
+def verdict_more(
+    d: M.Decoded, +buf: B.Bytes,
+    h: {M.verdict.on_decoded(d, buf) == M.More{} : M.Decoded}
+  ) -> {M.over_cap(buf) == False{} : Bool}:
   match d:
     case M.More{}:
-      match over:
-        case True{}:
-          Pc.ex_falso({True{} == False{} : Bool}, not_more_bad(h))
-        case False{}:
-          {==}
+      if_over_more(M.over_cap(buf), h)
     case M.Bad{}:
-      Pc.ex_falso({over == False{} : Bool}, not_more_bad(h))
+      Pc.ex_falso({M.over_cap(buf) == False{} : Bool}, not_more_bad(h))
     case M.Got{p, r}:
-      Pc.ex_falso({over == False{} : Bool}, not_more_got(p, r, h))
+      Pc.ex_falso({M.over_cap(buf) == False{} : Bool}, not_more_got(p, r, h))
 
-# verdict_more on the decode and the cap test.
+# verdict_more on the decode and the buffer.
 def Lw.mqtt_buffer_bounded(buf, h):
-  verdict_more(M.decode(buf), M.over_cap(buf), h)
+  verdict_more(M.decode(buf), buf, h)
 
 # Order on Nat
 # ------------
