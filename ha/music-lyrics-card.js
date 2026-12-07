@@ -35,6 +35,7 @@ const parseLrc = (lrc) => {
 
 // Lyrics per track uri, shared by every card on the page: a promise of { plain, synced }.
 const cache = new Map();
+const MAX_CACHE = 200;
 
 class MusicLyricsCard extends HTMLElement {
   setConfig(config) {
@@ -46,6 +47,7 @@ class MusicLyricsCard extends HTMLElement {
     this._line = -1;
     this._userScroll = 0;
     if (!this._root) this._build();
+    this._applyConfig();
   }
 
   _build() {
@@ -89,12 +91,7 @@ class MusicLyricsCard extends HTMLElement {
     this._head = this._root.querySelector(".head");
     this._body = this._root.querySelector(".body");
     this._foot = this._root.querySelector(".foot");
-    this._body.style.height = this._config.height + "px";
-    const title = this._config.title ?? "Lyrics";
-    const tEl = this._root.querySelector(".title");
-    tEl.hidden = !title;
-    tEl.querySelector("span").textContent = title;
-    tEl.querySelector("ha-icon").setAttribute("icon", this._config.icon || "mdi:microphone-variant");
+    this._titleEl = this._root.querySelector(".title");
     this._show(false);
     // a hand scroll pauses following the song for a few seconds
     for (const ev of ["wheel", "touchstart", "pointerdown"]) {
@@ -113,6 +110,15 @@ class MusicLyricsCard extends HTMLElement {
   disconnectedCallback() {
     clearInterval(this._timer);
     this._timer = null;
+    this._anim = null;
+  }
+
+  _applyConfig() {
+    this._body.style.height = this._config.height + "px";
+    const title = this._config.title ?? "Lyrics";
+    this._titleEl.hidden = !title;
+    this._titleEl.querySelector("span").textContent = title;
+    this._titleEl.querySelector("ha-icon").setAttribute("icon", this._config.icon || "mdi:microphone-variant");
   }
 
   // The player shown: the first playing one, else the first paused one.
@@ -191,6 +197,7 @@ class MusicLyricsCard extends HTMLElement {
         cache.delete(uri);
         return { plain: "", synced: [], failed: true };
       });
+      if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value);
       cache.set(uri, p);
     }
     return cache.get(uri);

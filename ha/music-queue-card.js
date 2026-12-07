@@ -149,14 +149,24 @@ class MusicQueueCard extends HTMLElement {
     this._active = -1;
     this._input.addEventListener("input", () => this._typed());
     this._input.addEventListener("keydown", (e) => this._keys(e));
-    this._input.addEventListener("blur", () => setTimeout(() => {
-      if (this._root.activeElement !== this._input) this._showResults(false);
-    }, 250));
+    this._input.addEventListener("blur", () => {
+      clearTimeout(this._blurTimer);
+      this._blurTimer = setTimeout(() => {
+        if (this._root.activeElement !== this._input) this._showResults(false);
+      }, 250);
+    });
     this._input.addEventListener("focus", () => this._showResults(true));
     this._root.addEventListener("click", (e) => this._tap(e));
     this._root.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") this._tap(e);
     });
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this._debounce);
+    clearTimeout(this._blurTimer);
+    this._debounce = null;
+    this._blurTimer = null;
   }
 
   async _player() {
