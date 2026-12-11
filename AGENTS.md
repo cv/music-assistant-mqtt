@@ -21,7 +21,7 @@ It never sends Music Assistant anything but its login, the player list and libra
 can't control a player (the core's ToMa action carries an `Api.Command`, and Api has only those
 three).
 
-Status (2026-12): v0.6.3 (Bend 2.0.40, Alpine 3.24) running beside Music Assistant 2.10.9 (Sonos,
+Status (2026-12): v0.6.4 (Bend 2.0.41, Alpine 3.25) running beside Music Assistant 2.10.16 (Sonos,
 Apple Music, Spotify) as a container (`deploy/`); 110 laws, all proven. ~2 MB RSS, 2 threads.
 
 ## Working rules

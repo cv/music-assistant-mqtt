@@ -2,6 +2,10 @@
 
 Each release's section is its notes on GitHub (the release workflow takes it by version).
 
+## 0.6.4 (2026-12-11)
+
+- Built with Bend 2.0.41 on Alpine 3.25 (simulation drops from 11.2 s to 6.9 s; proofs from ~42 s to 26 s).
+
 ## 0.6.3 (2026-12-06)
 
 - I/O & wire hardening: precompute `Api.wants()` once per WebSocket reader instead of per TCP read,

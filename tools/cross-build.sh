@@ -14,7 +14,7 @@ tmp=$(mktemp -d "$HOME/.cache/mam-build.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 bend "$src" -o "$tmp/main.c"
 docker run --rm -v "$tmp:/src" -e ZIG_GLOBAL_CACHE_DIR=/tmp/zig -e ZIG_LOCAL_CACHE_DIR=/tmp/zig \
-  alpine:3.24 sh -c "apk add -q zig >/dev/null && cd /tmp && cp /src/main.c . &&
+  alpine:3.25 sh -c "apk add -q zig >/dev/null && cd /tmp && cp /src/main.c . &&
     zig cc -target $arch-linux-musl -O3 -static -s -o /src/main main.c -lpthread -lm"
 cp "$tmp/main" "$out"
 echo "$out"
